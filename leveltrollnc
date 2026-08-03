@@ -1,0 +1,39 @@
+'CR200/CR200X Series
+
+Public BattV
+Public LevelNC(3)
+Public Info As String * 80
+Alias LevelNC(1)=DepthToWater
+Alias LevelNC(2)=SNR
+Alias LevelNC(3)=TiltAngle
+
+Units BattV=Volts
+Units DepthToWater=Feet
+Units SNR=dB
+Units TiltAngle=Deg
+
+DataTable(Table1,True,-1)
+  DataInterval(0,1,Min)
+  Sample(1,DepthToWater)
+  Sample(1,SNR)
+  Sample(1,TiltAngle)
+EndTable
+
+DataTable(Table2,True,-1)
+  DataInterval(0,1,Min)
+  Minimum(1,BattV,False,False)
+EndTable
+
+BeginProg
+  Scan(5,Sec)
+    Battery(BattV)
+    SDI12Recorder(Info,"0I!",1,0)
+    SDI12Recorder(LevelNC(),"0M!",1,0)
+    If LevelNC(1)=NAN Then
+      LevelNC(2)=NAN
+      LevelNC(3)=NAN
+    EndIf
+    CallTable Table1
+    CallTable Table2
+  NextScan
+EndProg
